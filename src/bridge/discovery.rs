@@ -152,6 +152,9 @@ async fn running_executable_paths() -> HashSet<String> {
 
 pub async fn discover_installations() -> Vec<PhotoshopInstallation> {
     let mut installs = discover_installations_sync();
+    if installs.is_empty() {
+        return installs;
+    }
     let active = running_executable_paths().await;
     for inst in &mut installs {
         let exe_lower = inst.executable.to_string_lossy().to_ascii_lowercase();

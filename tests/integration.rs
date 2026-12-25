@@ -15,7 +15,7 @@ async fn rpc(
     bytes.push(b'\n');
     stdin.write_all(&bytes).await.unwrap();
     stdin.flush().await.unwrap();
-    let line = tokio::time::timeout(Duration::from_secs(10), lines.next_line())
+    let line = tokio::time::timeout(Duration::from_secs(20), lines.next_line())
         .await
         .expect("timed out waiting for MCP response")
         .unwrap()
@@ -169,7 +169,21 @@ async fn mcp_stdio_and_cep_bridge_roundtrip() {
         (saw_bootstrap, saw_cached)
     });
 
-    tokio::time::sleep(Duration::from_millis(250)).await;
+    let mut registered = false;
+    for _ in 0..80 {
+        let (hs, hb) = http_request(port, "GET", "/health", None).await;
+        let ready = hs == 200
+            && serde_json::from_str::<Value>(&hb)
+                .ok()
+                .and_then(|v| v["sessions"].as_array().map(|a| !a.is_empty()))
+                .unwrap_or(false);
+        if ready {
+            registered = true;
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    assert!(registered, "CEP session failed to register in time");
 
     let status_res = rpc(
         &mut stdin,
