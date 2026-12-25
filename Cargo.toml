@@ -1,0 +1,35 @@
+[package]
+name = "photoshop-mcp"
+version = "0.1.0"
+edition = "2021"
+description = "Open-source native Rust Model Context Protocol server and live bridge for Adobe Photoshop"
+license = "MIT"
+authors = ["ptewalk"]
+homepage = "https://github.com/ptewalk/photoshop-mcp"
+repository = "https://github.com/ptewalk/photoshop-mcp"
+keywords = ["photoshop", "mcp", "adobe", "image", "automation"]
+categories = ["command-line-utilities", "multimedia::images"]
+
+[[bin]]
+name = "photoshop-mcp"
+path = "src/main.rs"
+
+[dependencies]
+base64 = "0.22"
+clap = { version = "4", features = ["derive", "env"] }
+dirs = "6"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "io-std", "io-util", "net", "time", "sync", "process", "fs"] }
+uuid = { version = "1", features = ["v4"] }
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.55"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
